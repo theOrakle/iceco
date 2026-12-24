@@ -23,6 +23,6 @@
     "bleak>=0.21.0",
     "bleak-retry-connector>=3.4.0"
   ],
-  "version": "2.1.0",
+  "version": "2.2.0",
   "quality_scale": "bronze"
 }
