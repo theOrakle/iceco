@@ -50,7 +50,7 @@ class IcecoClimate(IcecoEntity, ClimateEntity):
     """Climate entity for Iceco temperature zone."""
 
     _attr_has_entity_name = True
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.COOL, HVACMode.OFF]
     _attr_supported_features = ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
     _attr_preset_modes = ["Refrigeration", "Freezing"]
@@ -75,7 +75,7 @@ class IcecoClimate(IcecoEntity, ClimateEntity):
         self._attr_name = f"{zone.capitalize()} Zone"
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature from SECONDARY notification."""
         if self._zone == "left":
             current = self.coordinator.data.left_current_temp
@@ -85,7 +85,7 @@ class IcecoClimate(IcecoEntity, ClimateEntity):
         return float(current) if current is not None else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target (set) temperature from PRIMARY notification."""
         if self._zone == "left":
             setpoint = self.coordinator.data.left_setpoint
@@ -111,8 +111,8 @@ class IcecoClimate(IcecoEntity, ClimateEntity):
         """
         if not self.coordinator.data.power_on:
             return HVACAction.OFF
-        current = self.current_temperature
-        target = self.target_temperature
+        current = self.native_current_temperature
+        target = self.native_target_temperature
         if current is None or target is None:
             return None
         return HVACAction.COOLING if current > target else HVACAction.IDLE
@@ -133,7 +133,7 @@ class IcecoClimate(IcecoEntity, ClimateEntity):
     @property
     def preset_mode(self) -> str | None:
         """Return preset label only when temperature matches a preset's canonical value."""
-        temp = self.target_temperature
+        temp = self.native_target_temperature
         if temp == -18:
             return "Freezing"
         if temp == 4:

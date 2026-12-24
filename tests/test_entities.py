@@ -22,6 +22,11 @@ async def _entities(module) -> list:
     return added
 
 
+def _field(info, key):
+    """Read DeviceInfo, a dict before Home Assistant 2026.12 and an object since."""
+    return info[key] if isinstance(info, dict) else getattr(info, key)
+
+
 @pytest.mark.parametrize(
     "module", [binary_sensor, climate, select, sensor, switch], ids=lambda m: m.__name__
 )
@@ -32,10 +37,10 @@ async def test_entities_share_device_and_naming(module) -> None:
     for entity in entities:
         assert entity.has_entity_name is True
         info = entity.device_info
-        assert info["identifiers"] == {(DOMAIN, ADDRESS)}
-        assert info["name"] == "Iceco Refrigerator"
-        assert info["manufacturer"] == "Iceco"
-        assert info["model"] == "Dual Zone Refrigerator"
+        assert _field(info, "identifiers") == {(DOMAIN, ADDRESS)}
+        assert _field(info, "name") == "Iceco Refrigerator"
+        assert _field(info, "manufacturer") == "Iceco"
+        assert _field(info, "model") == "Dual Zone Refrigerator"
 
 
 async def test_entity_catalogue_is_stable() -> None:
